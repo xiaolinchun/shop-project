@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.shop.online_shop.api.BuyerCartFavoriteApiTest
+-------------------------------------------------------------------------------
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.095 s -- in com.shop.online_shop.api.BuyerCartFavoriteApiTest
