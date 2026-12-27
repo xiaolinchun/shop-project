@@ -1,0 +1,14 @@
+# 本地敏感配置（DEEPSEEK_API_KEY、数据库密码等），严禁提交
+.env
+**/application-local.yml
+
+# 构建/运行产物
+**/target/
+**/node_modules/
+**/dist/
+logs/
+uploads/
+*.log
+
+# 临时文件
+~$*

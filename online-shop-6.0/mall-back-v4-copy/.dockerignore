@@ -1,0 +1,8 @@
+src/main/resources/application-local.yml
+target
+uploads
+logs
+online_shop_v4.sql
+.gitignore
+Dockerfile
+.dockerignore

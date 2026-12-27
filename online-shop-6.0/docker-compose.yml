@@ -1,0 +1,60 @@
+# online-shop-6.0 一键部署：MySQL 8.0 + 后端（Spring Boot，含 Agent 接口）+ 前端（Nginx）
+# 用法：
+#   1) 先构建产物：mvn -f mall-back-v4-copy/pom.xml clean package -DskipTests
+#                  （前端 dist 已存在；如改动前端再执行 npm run build）
+#   2) 配置运行密钥（不提交仓库）：在同目录 .env 写入 DEEPSEEK_API_KEY=sk-xxx 等
+#   3) docker compose up -d --build
+# 镜像（可推送/拉取）：
+#   ghcr.io/xiaolinchun/online-shop-backend:6.0.0
+#   ghcr.io/xiaolinchun/online-shop-frontend:6.0.0
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "050623"
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: online_shop_v4
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # 按文件名顺序执行：01 基础库 + 02~07 六个增量脚本（仅在空数据卷首次启动时执行）
+      - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p050623"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  backend:
+    build: ./mall-back-v4-copy
+    image: ghcr.io/xiaolinchun/online-shop-backend:6.0.0
+    container_name: backend          # 前端 nginx 写死了 http://backend:8080，名字不能改
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/online_shop_v4?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "050623"
+      AGENT_API_KEYS: "${AGENT_API_KEYS:-grp13-local-dev-key}"
+      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
+      APP_AGENT_PUBLIC_BASE_URL: "${PUBLIC_BASE_URL:-http://localhost}"
+      APP_UPLOAD_DIR: /app/uploads
+      TZ: Asia/Shanghai
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./mall-front-v4-copy
+    image: ghcr.io/xiaolinchun/online-shop-frontend:6.0.0
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:
+  uploads:
