@@ -1,0 +1,46 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: "050623"
+      MYSQL_ROOT_HOST: "%"
+      MYSQL_DATABASE: online_shop_v3
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mall-back-v3-copy/online_shop_v3.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p050623"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    build: ./mall-back-v3-copy
+    image: ghcr.io/xiaolinchun/online-shop-backend:1.0.0
+    container_name: backend          # 前端 nginx 写死了 http://backend:8080，名字不能改
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/online_shop_v3?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false"
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: "050623"
+      TZ: Asia/Shanghai
+    volumes:
+      - uploads:/app/uploads
+
+  frontend:
+    build: ./mall-front-v3-copy
+    image: ghcr.io/xiaolinchun/online-shop-frontend:1.0.0
+    container_name: frontend
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:
+  uploads:

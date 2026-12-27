@@ -1,0 +1,36 @@
+server:
+  port: 0
+
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    # H2 内存库以 MySQL 兼容模式运行，避免接口测试依赖本地 MySQL 实例
+    url: jdbc:h2:mem:online_shop_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+      data-locations: classpath:data-h2.sql
+      encoding: UTF-8
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+
+mybatis-plus:
+  type-enums-package: com.shop.online_shop.enums
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  pending-pay-timeout-seconds: 86400
+  # 测试期间不触发后台定时任务
+  task-interval-ms: 3600000
+  upload-dir: target/test-uploads
+  mock-delay-seconds: 0
+
+logging:
+  level:
+    com.shop: WARN
+    org.springframework: WARN
